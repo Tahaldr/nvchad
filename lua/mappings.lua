@@ -111,3 +111,41 @@ end
 
 vim.api.nvim_create_user_command("Csvlens", csvlens, { desc = "Read this csv in csvlens" })
 map("n", "<leader>cv", csvlens, { desc = "Read csv in csvlens" })
+
+-- Ctrl+s in insert mode: hide / show the function signature popup without leaving insert mode.
+-- Once hidden it stays hidden (even when you type "," or "(") until Ctrl+s again or Esc.
+local sig_hidden = false
+local function sig_hook()
+  local sig = require "noice.lsp.signature"
+  if sig._hidden_hook then
+    return
+  end
+  local orig = sig.on_signature
+  sig.on_signature = function(err, result, ctx, config)
+    if sig_hidden and config and config.trigger then
+      return -- an automatic popup while hidden: skip it
+    end
+    return orig(err, result, ctx, config)
+  end
+  sig._hidden_hook = true
+end
+pcall(sig_hook)
+
+map("i", "<C-s>", function()
+  pcall(sig_hook)
+  local ok, docs = pcall(require, "noice.lsp.docs")
+  local msg = ok and docs._messages.signature
+  if msg and msg:win() then
+    sig_hidden = true
+    docs.hide(msg)
+  else
+    sig_hidden = false
+    vim.lsp.buf.signature_help()
+  end
+end, { desc = "toggle signature help" })
+
+vim.api.nvim_create_autocmd("InsertLeave", {
+  callback = function()
+    sig_hidden = false
+  end,
+})
