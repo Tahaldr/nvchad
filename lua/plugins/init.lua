@@ -189,10 +189,17 @@ return {
     end,
   },
 
-  -- Multiple cursors (like VS Code Ctrl+D): Ctrl+n on a word selects the next match
+  -- Multiple cursors (like VS Code Ctrl+D): Alt+n on a word selects the next match
+  -- (Ctrl+n is left to NvimTree)
   {
     "mg979/vim-visual-multi",
     branch = "master",
-    keys = { { "<C-n>", mode = { "n", "v" } }, { "<C-Down>" }, { "<C-Up>" } },
+    init = function()
+      vim.g.VM_maps = {
+        ["Find Under"] = "<M-n>",
+        ["Find Subword Under"] = "<M-n>",
+      }
+    end,
+    keys = { { "<M-n>", mode = { "n", "v" } }, { "<C-Down>" }, { "<C-Up>" } },
   },
 }
