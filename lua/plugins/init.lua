@@ -188,4 +188,11 @@ return {
       })
     end,
   },
+
+  -- Multiple cursors (like VS Code Ctrl+D): Ctrl+n on a word selects the next match
+  {
+    "mg979/vim-visual-multi",
+    branch = "master",
+    keys = { { "<C-n>", mode = { "n", "v" } }, { "<C-Down>" }, { "<C-Up>" } },
+  },
 }
